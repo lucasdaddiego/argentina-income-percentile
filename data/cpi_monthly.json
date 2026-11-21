@@ -1,51 +1,59 @@
 {
   "schema_version": 1,
-  "peso_vintage": "2026-08",
-  "peso_vintage_label": "agosto 2026",
-  "source": "INDEC IPC Nacional (serie 148.3_INIVELNAL_DICI_M_26 vía datos.gob.ar), empalme de lucasdaddiego/peso series.v1.json, vintage 2026-08",
+  "peso_vintage": "2026-10",
+  "peso_vintage_label": "octubre 2026",
+  "source": "INDEC IPC Nacional (serie 148.3_INIVELNAL_DICI_M_26 vía datos.gob.ar), empalme de lucasdaddiego/peso series.v1.json, vintage 2026-10",
   "months": [
     {
       "period": "2025-10",
-      "index": 78.227949
+      "index": 75.112727
     },
     {
       "period": "2025-11",
-      "index": 80.162464
+      "index": 76.970205
     },
     {
       "period": "2025-12",
-      "index": 82.443304
+      "index": 79.160216
     },
     {
       "period": "2026-01",
-      "index": 84.819006
+      "index": 81.441312
     },
     {
       "period": "2026-02",
-      "index": 87.275635
+      "index": 83.800113
     },
     {
       "period": "2026-03",
-      "index": 90.22784
+      "index": 86.634754
     },
     {
       "period": "2026-04",
-      "index": 92.557685
+      "index": 88.871819
     },
     {
       "period": "2026-05",
-      "index": 94.54765
+      "index": 90.782538
     },
     {
       "period": "2026-06",
-      "index": 96.331642
+      "index": 92.495488
     },
     {
       "period": "2026-07",
-      "index": 98.367874
+      "index": 94.450632
     },
     {
       "period": "2026-08",
+      "index": 96.017763
+    },
+    {
+      "period": "2026-09",
+      "index": 97.874372
+    },
+    {
+      "period": "2026-10",
       "index": 100.0
     }
   ]
