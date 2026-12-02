@@ -27,12 +27,12 @@ ARTIFACT_PATHS = [DATA_DIR / "percentiles.v1.json", ROOT / "web" / "public" / "p
 # aguinaldo, so they are the cleaner "typical income" base (pipeline.watch.USABLE_QUARTERS).
 # Verified live: HTTP 200, last-modified 2026-04-24.
 # --------------------------------------------------------------------------------------
-QUARTER = "2025-T4"
-QUARTER_LABEL = "EPH 4º trimestre 2025"
-ZIP_URL = "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2025_txt.zip"
-ZIP_NAME = "EPH_usu_4_Trim_2025_txt.zip"
-INDIVIDUAL_FILE = "usu_individual_T425.txt"
-HOGAR_FILE = "usu_hogar_T425.txt"
+QUARTER = "2026-T2"
+QUARTER_LABEL = "EPH 2º trimestre 2026"
+ZIP_URL = "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2026_txt.zip"
+ZIP_NAME = "EPH_usu_2_Trim_2026_txt.zip"
+INDIVIDUAL_FILE = "usu_individual_T226.txt"
+HOGAR_FILE = "usu_hogar_T226.txt"
 
 ZIP_MAGIC = b"PK\x03\x04"  # a local-file header opens every real zip; INDEC's "not found" page is HTML
 
