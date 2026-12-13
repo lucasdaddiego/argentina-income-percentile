@@ -48,7 +48,9 @@ export function renderHeadline(v: number, pct: number) {
   else if (pct < 1) headline = "Tu hogar está <strong>por debajo del percentil 1</strong>.";
   else headline = `Tu hogar está en el <strong>percentil ${Math.round(pct)}</strong>.`;
 
-  const usd = state.blue && v > 0 ? `<span class="usd-eq">≈ ${fmtUSD(v / state.blue.venta)} al dólar blue</span>` : "";
+  // Today's blue converts the pesos as typed, not `v` (pesos of the survey month): US$1.000 typed
+  // for one person must read back as ≈ US$1.000, not as the deflated ~US$750.
+  const usd = state.blue && v > 0 ? `<span class="usd-eq">≈ ${fmtUSD(nominalPerPerson() / state.blue.venta)} al dólar blue</span>` : "";
   const deCada = Math.round(Math.min(99, Math.max(1, pct)));
   // Below p1 the rounded "1" would contradict the headline: fewer than 1 in 100 have less.
   const belowP1 = pct < 1;

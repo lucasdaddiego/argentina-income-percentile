@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import indexHtml from "../index.html?raw";
 import artifactUrl from "../public/percentiles.v1.json?url";
-import { fmtARS, fmtMonth, fmtPct } from "../src/format";
+import { fmtARS, fmtMonth, fmtPct, fmtUSD } from "../src/format";
 import { ARTIFACT } from "./fixture";
 
 const BLUE = { venta: 1450, fechaActualizacion: "2026-06-26" };
@@ -102,6 +102,14 @@ describe("init smoke", () => {
     expect(usd.disabled).toBe(true);
     // headline shows no USD equivalence line
     expect($("result").innerHTML).not.toContain("dólar blue");
+  });
+
+  it("converts the income as typed, not the deflated one, on the blue line", async () => {
+    // One person, 1.450.000 pesos of the newest month at a blue of 1.450: US$1.000. The line used
+    // to divide the survey-month pesos by today's blue and read ~US$751.
+    await boot({ presetPeople: "1", presetIncome: "1450000" });
+    expect(ARTIFACT.cpi_monthly.months.length).toBeGreaterThan(1); // the default month is deflated
+    expect($("result").querySelector(".usd-eq")?.textContent).toBe(`≈ ${fmtUSD(1000)} al dólar blue`);
   });
 
   it("shows an error and bails when the artifact fails to load", async () => {
