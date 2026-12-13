@@ -74,3 +74,16 @@ def test_every_indigence_figure_names_its_month():
     assert texts, "the cost basket no longer quotes the floor: drop this test"
     assert all("mayo 2026" in t and config.POVERTY_LINES["period_label"] in t for t in texts)
     assert "may-2026" in floor["detail"]
+
+
+def test_every_cost_value_names_a_price_month_the_cpi_series_covers():
+    # The web app brings the typed income to each value's month with the monthly CPI. A month
+    # outside the series (a newer survey pin drops the older months) would divide by nothing.
+    months = {m["period"] for m in config.CPI_MONTHLY["months"]}
+    c = config.COST_OF_LIVING
+    priced = [c["price_month"], c["reference_incomes"]["price_month"], *(g["price_month"] for g in c["goods"])]
+    assert len(priced) == 2 + len(c["goods"])
+    assert all(p in months for p in priced), priced
+    # The months the dated sources name.
+    assert c["reference_incomes"]["price_month"] == "2026-06" and "jun-2026" in c["reference_incomes"]["notes"]
+    assert all(g["price_month"] == "2026-05" for g in c["goods"] if "may-2026" in g["source"])

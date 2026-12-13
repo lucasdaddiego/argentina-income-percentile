@@ -353,9 +353,21 @@ HISTORY = {
 # Cost of living — REFERENCE ESTIMATES from external sources (mid-2026), NOT microdata.
 # Gathered + cross-checked from Zonaprop, IIEP-UBA/CONICET, AySA, telco comparators, press.
 # Each line: scope "hogar" (once per household) or "persona" (× nº de integrantes).
+#
+# Every value carries the month its pesos are from (`price_month`, "YYYY-MM"), so the web app can
+# bring the typed income to that month with CPI_MONTHLY before it divides (the same rule as the
+# canasta tile, which uses POVERTY_LINES["period"]). Each month must be in CPI_MONTHLY
+# (tests/test_config.py): refresh these prices when a new survey pin moves the series past them.
+#  - Basket lines and rent (`price_month` below): the sources give no single month ("promedios
+#    2026", "2026"). The only month a line names is mayo 2026 (the CBA that the food line and the
+#    floor quote), and the set was gathered for "mayo–junio 2026": 2026-05, the best documented.
+#  - reference_incomes: jun-2026, named in its notes (SMVM Res. 9/2025, ANSES).
+#  - goods: nafta and asado name may-2026. Café ("2026") and Big Mac ("Big Mac Index 2026") name
+#    no month: they take 2026-05 like the rest of the set, not a sourced month.
 # --------------------------------------------------------------------------------------
 COST_OF_LIVING = {
     "period_label": "mediados de 2026 (mayo–junio 2026)",
+    "price_month": "2026-05",  # basket lines and rent_by_region
     "lines": [
         {
             "key": "alquiler",
@@ -466,6 +478,7 @@ COST_OF_LIVING = {
         "confidence": "high",
     },
     "reference_incomes": {
+        "price_month": "2026-06",
         "smvm": 367800,
         "jubilacion_minima": 403318,
         "notes": "Salario Mínimo Vital y Móvil (jun-2026, Res. 9/2025) y jubilación mínima bruta (jun-2026, ANSES). "
@@ -479,6 +492,7 @@ COST_OF_LIVING = {
             "label": "litros de nafta súper",
             "unit": "L",
             "price": 2100,
+            "price_month": "2026-05",
             "source": "YPF / indicadores.ar, may-2026",
             "confidence": "media",
         },
@@ -487,6 +501,7 @@ COST_OF_LIVING = {
             "label": "kilos de asado",
             "unit": "kg",
             "price": 18000,
+            "price_month": "2026-05",
             "source": "IPCVA / prensa, may-2026",
             "confidence": "media",
         },
@@ -495,6 +510,7 @@ COST_OF_LIVING = {
             "label": "cafés en un bar",
             "unit": "café",
             "price": 2000,
+            "price_month": "2026-05",  # the source names no month
             "source": "prensa (La Nación, Cronista), 2026",
             "confidence": "baja",
         },
@@ -503,6 +519,7 @@ COST_OF_LIVING = {
             "label": "Big Macs",
             "unit": "Big Mac",
             "price": 7300,
+            "price_month": "2026-05",  # the source names no month
             "source": "The Economist, Big Mac Index 2026",
             "confidence": "alta",
         },

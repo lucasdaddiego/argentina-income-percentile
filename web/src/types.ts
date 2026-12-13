@@ -131,16 +131,18 @@ export interface Good {
   label: string;
   unit: string;
   price: number;
+  price_month: string; // "YYYY-MM": the month the price is from
   source: string;
   confidence: string;
 }
 
 export interface CostOfLiving {
   period_label: string;
+  price_month: string; // "YYYY-MM": the month the basket lines and the rents are from
   lines: CostLine[];
   rent_by_region: Record<string, number>;
   floor: { label: string; amount: number; detail: string; source: string; confidence: string };
-  reference_incomes: { smvm: number; jubilacion_minima: number; notes: string };
+  reference_incomes: { price_month: string; smvm: number; jubilacion_minima: number; notes: string };
   goods: Good[];
   caveats: string[];
 }

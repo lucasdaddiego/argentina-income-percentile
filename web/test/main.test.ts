@@ -59,6 +59,14 @@ function setMonth(period: string) {
   sel.dispatchEvent(new Event("change"));
 }
 
+/** The artifact's CPI index of a month. */
+const cpi = (period: string) => (ARTIFACT.cpi_monthly.months.find((m) => m.period === period) as { index: number }).index;
+/** A buying-power tile by its label: [count, sub line]. */
+function tileOf(label: string): [string, string] {
+  const t = [...document.querySelectorAll("#buying-grid .bp-tile")].find((x) => x.querySelector(".bp-label")?.textContent === label);
+  return [t?.querySelector(".bp-num")?.textContent ?? "", t?.querySelector(".bp-sub")?.textContent ?? ""];
+}
+
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const $i = (id: string) => document.getElementById(id) as HTMLInputElement;
 function setVal(id: string, v: string) {
@@ -484,7 +492,7 @@ describe("cost & budget", () => {
     // Default basket ($1.475.423) is above both the SMVM ($367.800) and the jubilación ($403.318).
     expect($("cost-analysis").innerHTML).toContain("Para ubicarlo entre dos extremos");
     expect($("cost-analysis").innerHTML).toContain(
-      "El <strong>salario mínimo</strong> ($367.800) y la <strong>jubilación mínima</strong> ($403.318) no alcanzan ni para estos gastos fijos.",
+      "El <strong>salario mínimo</strong> ($367.800, junio 2026) y la <strong>jubilación mínima</strong> ($403.318, junio 2026) no alcanzan ni para estos gastos fijos.",
     );
     const setCosts = (amounts: Record<string, string>) => {
       document.querySelectorAll<HTMLInputElement>(".cost-input").forEach((inp) => {
@@ -497,11 +505,79 @@ describe("cost & budget", () => {
     expect($("cost-analysis").innerHTML).not.toContain("no alcanza");
     expect($("cost-analysis").innerHTML).toContain("Como referencia");
     setCosts({ alquiler: "380000" }); // above the SMVM, below the jubilación
-    expect($("cost-analysis").innerHTML).toContain("El <strong>salario mínimo</strong> ($367.800) no alcanza ni para");
+    expect($("cost-analysis").innerHTML).toContain("El <strong>salario mínimo</strong> ($367.800, junio 2026) no alcanza ni para");
     expect($("cost-analysis").innerHTML).not.toContain("jubilación mínima");
-    setCosts({ alquiler: "390000", expensas: "10000" }); // $400.000: still below the jubilación
+    setCosts({ alquiler: "390000", expensas: "5000" }); // $395.000: still below the jubilación in May pesos
+    expect($("cost-analysis").innerHTML).not.toContain("jubilación mínima");
     setCosts({ alquiler: "300000", expensas: "100000", luz: "10000" }); // $410.000: above both
     expect($("cost-analysis").innerHTML).toContain("no alcanzan ni para");
+  });
+
+  it("brings the minimum wage and pension to the basket's month before it compares them", async () => {
+    // Both are June 2026 pesos, the basket is May 2026: $403.318 of June are ~$395.849 of May. A
+    // $400.000 basket is above that pension; compared as published it read as below.
+    await boot();
+    const c = ARTIFACT.cost_of_living;
+    const jubInBasketPesos = c.reference_incomes.jubilacion_minima * (cpi(c.price_month) / cpi(c.reference_incomes.price_month));
+    expect(jubInBasketPesos).toBeLessThan(400000);
+    expect(c.reference_incomes.jubilacion_minima).toBeGreaterThan(400000);
+    document.querySelectorAll<HTMLInputElement>(".cost-input").forEach((inp) => {
+      inp.value = inp.dataset.key === "alquiler" ? "400000" : "0";
+      inp.dispatchEvent(new Event("input"));
+    });
+    expect($("cost-analysis").innerHTML).toContain("jubilación mínima</strong> ($403.318, junio 2026)");
+  });
+
+  it("compares the basket with the income in pesos of the basket's month", async () => {
+    // $2.000.000 of October 2026 against a May 2026 basket: the comparison uses ~$1.815.651. The
+    // old code compared the $2.000.000 as typed, about 10 % too much.
+    await boot({ presetIncome: "2000000" });
+    const c = ARTIFACT.cost_of_living;
+    expect(c.price_month).toBe("2026-05");
+    expect(LAST_MONTH).not.toBe(c.price_month);
+    const inMay = 2000000 * (cpi(c.price_month) / cpi(LAST_MONTH));
+    const total = c.lines.reduce((s, l) => s + l.amount, 0);
+    const a = $("cost-analysis").innerHTML;
+    expect(a).toContain(`a precios de mayo 2026.`);
+    expect(a).toContain(`($2.000.000 de ${fmtMonth(LAST_MONTH)}, que son <strong>${fmtARS(inMay)}</strong> en pesos de mayo 2026)`);
+    expect(a).toContain(`te quedarían <strong>${fmtARS(inMay - total)}</strong> (pesos de mayo 2026) por mes`);
+    expect(a).not.toContain(fmtARS(2000000 - total));
+    expect($("chart-budget").innerHTML).toContain("Tu ingreso del hogar, en pesos de mayo 2026 — ");
+    expect($("cost-caveats").innerHTML).toContain("en pesos de mayo 2026");
+    // A deficit is in the same pesos.
+    setVal("income-number", "1000000");
+    const inMayLow = 1000000 * (cpi(c.price_month) / cpi(LAST_MONTH));
+    expect($("cost-analysis").innerHTML).toContain(`faltarían <strong>${fmtARS(total - inMayLow)}</strong> (pesos de mayo 2026) por mes`);
+    // An income of the basket's own month is compared as typed, with no conversion text.
+    setMonth(c.price_month);
+    setVal("income-number", "2000000");
+    const same = $("cost-analysis").innerHTML;
+    expect(same).toContain(`Tu ingreso del hogar (<strong>$2.000.000</strong>) cubre`);
+    expect(same).toContain(`te quedarían <strong>${fmtARS(2000000 - total)}</strong> por mes`);
+    expect(same).not.toContain("que son");
+    expect($("chart-budget").innerHTML).toContain("Tu ingreso del hogar — ");
+  });
+
+  it("counts goods, rents and minimum wages with the income in pesos of each value's month", async () => {
+    // Default month (October 2026) against May 2026 prices: $2.100.000 buys 908 litres at $2.100,
+    // not the 1.000 that the income as typed gave.
+    await boot({ presetIncome: "2100000" });
+    const c = ARTIFACT.cost_of_living;
+    const nafta = c.goods.find((g) => g.key === "nafta") as (typeof c.goods)[number];
+    expect([nafta.price, nafta.price_month, LAST_MONTH]).toEqual([2100, "2026-05", "2026-10"]);
+    const n = (v: number) => (v >= 10 ? Math.round(v).toLocaleString("es-AR") : v.toLocaleString("es-AR", { maximumFractionDigits: 1 }));
+    const at = (month: string) => 2100000 * (cpi(month) / cpi(LAST_MONTH));
+    expect(tileOf("litros de nafta súper")).toEqual(["908", "$2.100/L, mayo 2026"]);
+    for (const g of c.goods) expect(tileOf(g.label)[0]).toBe(n(at(g.price_month) / g.price));
+    expect(tileOf("alquileres (GBA)")).toEqual([n(at(c.price_month) / c.rent_by_region.GBA), "alquiler $668k, mayo 2026"]);
+    expect(tileOf("salarios mínimos")).toEqual([n(at(c.reference_incomes.price_month) / c.reference_incomes.smvm), "SMVM $368k, junio 2026"]);
+    expect($("buying-foot").innerHTML).toContain(`Tu ingreso de ${fmtMonth(LAST_MONTH)} se lleva con el IPC a pesos del mes de cada precio`);
+    expect($("buying-foot").innerHTML).not.toContain("Precios de referencia, mediados de 2026");
+    // The blue tile still divides the income as typed by today's rate.
+    expect(tileOf("dólares al blue")[0]).toBe(n(2100000 / BLUE.venta));
+    // An income of the price's own month divides as typed.
+    setMonth(nafta.price_month);
+    expect(tileOf("litros de nafta súper")[0]).toBe("1.000");
   });
 
   it("counts rents with the rent the user typed, not the region default", async () => {
@@ -672,16 +748,19 @@ describe("artifact variants", () => {
     await boot({ artifact: a });
     expect($("foot-trend-median").innerHTML).toContain("mediana");
   });
-  it("compares the SMVM with the income as typed, not with the deflated one", async () => {
-    // One person earning exactly one SMVM, dated the newest CPI month: the cell must read 1×. It
-    // used to divide the income in survey-month pesos (≈20 % less) by the current SMVM.
-    const smvm = ARTIFACT.cost_of_living.reference_incomes.smvm;
-    await boot({ presetIncome: String(smvm), presetPeople: "1" });
-    expect(REF_MONTH).not.toBe(LAST_MONTH);
-    const cell = [...document.querySelectorAll("#context-strip .ctx-cell")].find((c) =>
-      c.textContent?.includes("Vs. salario mínimo"),
-    );
-    expect(cell?.querySelector(".ctx-value")?.textContent).toBe("1×");
+  it("compares the SMVM with the income in pesos of the SMVM's month", async () => {
+    // One person earning exactly one SMVM. Dated the SMVM's own month (June 2026) the cell must
+    // read 1×. Dated October 2026 the same pesos buy less: 0,92×, not the 1× that the income as
+    // typed gave, and not the ≈0,75× of the income in survey-month pesos.
+    const ri = ARTIFACT.cost_of_living.reference_incomes;
+    await boot({ presetIncome: String(ri.smvm), presetPeople: "1" });
+    expect([ri.price_month, LAST_MONTH]).toEqual(["2026-06", "2026-10"]);
+    const cell = () =>
+      [...document.querySelectorAll("#context-strip .ctx-cell")].find((c) => c.textContent?.includes("Vs. salario mínimo"));
+    expect(cell()?.querySelector(".ctx-value")?.textContent).toBe("0,92×");
+    expect(cell()?.querySelector(".ctx-sub")?.textContent).toBe("por persona, vs SMVM $368k de junio 2026");
+    setMonth(ri.price_month);
+    expect(cell()?.querySelector(".ctx-value")?.textContent).toBe("1×");
   });
 
   it("omits the SMVM cells when no reference income is present", async () => {

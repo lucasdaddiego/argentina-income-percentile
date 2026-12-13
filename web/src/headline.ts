@@ -1,6 +1,6 @@
 // The top of the page: headline percentile, class banner, context strip, synthesis, sticky bar.
 import * as charts from "./charts";
-import { data, deflator, measure, nominalPerPerson, sameMonthAsSurvey, state } from "./app";
+import { cpiRatio, data, deflator, measure, nominalPerPerson, sameMonthAsSurvey, state } from "./app";
 import { classIndexOf, incomeClasses } from "./classes";
 import { fmtARS, fmtMonth, fmtNum, fmtPct, fmtShort, fmtUSD } from "./format";
 import { decileOf, percentileOfIncome } from "./stats";
@@ -156,9 +156,14 @@ export function renderContext(v: number, pct: number) {
     cell("Vs. el hogar típico", signedARS(gMed), `${signedPct(gMed / m.median)} · mediana ${fmtShort(m.median)}`, `mediana del país ${fmtARS(m.median)}`) +
     cell("Vs. el promedio", signedARS(gMean), `${signedPct(gMean / m.mean)} · promedio ${fmtShort(m.mean)}`, `promedio del país ${fmtARS(m.mean)}`) +
     cell("Canastas de pobreza", fmtX(v / cbt), "la línea de pobreza es 1×", `canasta básica total ${fmtARS(cbt)} por persona`);
-  // The SMVM is a current wage, like the cost basket: compare it with the income as typed, not with
-  // `v` (pesos of the survey month), or a household earning exactly one SMVM reads "0,8×".
-  if (smvm) cells += cell("Vs. salario mínimo", fmtX(nominalPerPerson() / smvm), `por persona, vs SMVM ${fmtShort(smvm)}`, `salario mínimo ${fmtARS(smvm)}`);
+  // The SMVM is dated (`price_month`), like every value of the cost section: the income goes to
+  // that month's pesos first. Not `v` (pesos of the survey month), or a household earning exactly
+  // one SMVM reads "0,8×"; not the income as typed, or months of inflation count as buying power.
+  if (smvm) {
+    const ri = data.cost_of_living.reference_incomes;
+    const when = fmtMonth(ri.price_month);
+    cells += cell("Vs. salario mínimo", fmtX((nominalPerPerson() * cpiRatio(ri.price_month)) / smvm), `por persona, vs SMVM ${fmtShort(smvm)} de ${when}`, `salario mínimo ${fmtARS(smvm)} (${when}); tu ingreso, en pesos de ese mes`);
+  }
   cells += next;
 
   $("context-strip").innerHTML = cells;

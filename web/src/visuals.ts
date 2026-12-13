@@ -2,7 +2,7 @@
 import * as charts from "./charts";
 import { data, ipcf, measure, state } from "./app";
 import { incomeClasses } from "./classes";
-import { effectiveCostLines } from "./cost";
+import { renderBudgetChart } from "./cost";
 import { renderGeo } from "./geo";
 import { decileOf, percentileOfIncome } from "./stats";
 import { $, fmtX, signedPct } from "./ui";
@@ -26,7 +26,7 @@ export function renderVisuals() {
   renderGeo();
   if (pct >= 90) charts.renderTailZoom($("chart-tail"), m, v, pct);
   charts.renderCanastas($("chart-canastas"), m.deciles, data.poverty_lines.cbt_adulto_equiv, decile);
-  if (data.cost_of_living) charts.renderBudget($("chart-budget"), state.hhIncomeARS, effectiveCostLines(), state.people);
+  if (data.cost_of_living) renderBudgetChart();
   charts.renderTrendGini($("chart-trend-gini"), data.history.gini_quarterly);
   charts.renderTrendPoverty($("chart-trend-poverty"), data.history.poverty_semestral);
   charts.renderTrendMedian($("chart-trend-median"), data.history.median_ipcf_quarterly, data.history.cpi_quarterly);

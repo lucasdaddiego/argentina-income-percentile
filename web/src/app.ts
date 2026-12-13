@@ -32,9 +32,17 @@ export const ipcf = (): number => nominalPerPerson() * deflator();
 // with the IPC before any lookup; otherwise a household at the then-median in May-2026 pesos read
 // "percentil 58". Ratio of two index points, so the series' base is irrelevant.
 export function deflator(): number {
-  const c = data.cpi_monthly;
-  const by = Object.fromEntries(c.months.map((m) => [m.period, m.index]));
-  return by[c.reference_month] / by[state.incomeMonth];
+  return cpiRatio(data.cpi_monthly.reference_month);
+}
+
+/**
+ * The factor that brings pesos of month `from` (default: the month of the typed income) to pesos
+ * of month `to`. Every comparison with a dated value uses it: the income goes to the value's month
+ * (the survey month for the distribution and the canasta, `price_month` for the cost section).
+ */
+export function cpiRatio(to: string, from: string = state.incomeMonth): number {
+  const by = Object.fromEntries(data.cpi_monthly.months.map((m) => [m.period, m.index]));
+  return by[to] / by[from];
 }
 
 export const sameMonthAsSurvey = (): boolean => state.incomeMonth === data.cpi_monthly.reference_month;

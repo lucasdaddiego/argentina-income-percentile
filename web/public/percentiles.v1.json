@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-21T16:28:11+00:00",
+  "generated_at": "2026-12-13T15:45:54+00:00",
   "currency": "ARS",
   "hero_measure": "ipcf",
   "source": {
@@ -3586,6 +3586,7 @@
   },
   "cost_of_living": {
     "period_label": "mediados de 2026 (mayo–junio 2026)",
+    "price_month": "2026-05",
     "lines": [
       {
         "key": "alquiler",
@@ -3695,6 +3696,7 @@
       "confidence": "high"
     },
     "reference_incomes": {
+      "price_month": "2026-06",
       "smvm": 367800,
       "jubilacion_minima": 403318,
       "notes": "Salario Mínimo Vital y Móvil (jun-2026, Res. 9/2025) y jubilación mínima bruta (jun-2026, ANSES). Con bono, el piso del jubilado llega a ~$473.318."
@@ -3705,6 +3707,7 @@
         "label": "litros de nafta súper",
         "unit": "L",
         "price": 2100,
+        "price_month": "2026-05",
         "source": "YPF / indicadores.ar, may-2026",
         "confidence": "media"
       },
@@ -3713,6 +3716,7 @@
         "label": "kilos de asado",
         "unit": "kg",
         "price": 18000,
+        "price_month": "2026-05",
         "source": "IPCVA / prensa, may-2026",
         "confidence": "media"
       },
@@ -3721,6 +3725,7 @@
         "label": "cafés en un bar",
         "unit": "café",
         "price": 2000,
+        "price_month": "2026-05",
         "source": "prensa (La Nación, Cronista), 2026",
         "confidence": "baja"
       },
@@ -3729,6 +3734,7 @@
         "label": "Big Macs",
         "unit": "Big Mac",
         "price": 7300,
+        "price_month": "2026-05",
         "source": "The Economist, Big Mac Index 2026",
         "confidence": "alta"
       }

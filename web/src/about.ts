@@ -71,7 +71,8 @@ export function renderMethodology() {
       <li>Los ingresos de la encuesta son <strong>nominales</strong> de ${pl.period_label}. El ingreso que escribís se lleva a
       pesos de ese mes con el IPC nivel general del INDEC, según el mes que elijas arriba
       (${cpiCoverage}; si tu ingreso es posterior, la inflación desde entonces no está descontada). Los gastos de
-      “¿Llegás a fin de mes?” son precios actuales y se comparan con tu ingreso tal cual. La “mediana en pesos de hoy”
+      “¿Llegás a fin de mes?” y los precios de “Poder de compra” tienen cada uno su mes: tu ingreso se lleva con el mismo IPC
+      a pesos de ese mes antes de comparar. La “mediana en pesos de hoy”
       usa la misma fuente (base ${data.history.cpi_base_label}).</li>
       <li>Se usa el último <strong>2º o 4º trimestre</strong> publicado (ahora, ${data.source.period_label}) porque esos no están inflados por el aguinaldo, a diferencia del 1º y el 3º.</li>
       <li>Son ingresos <strong>declarados</strong> en una encuesta: los más altos suelen subdeclararse.</li>

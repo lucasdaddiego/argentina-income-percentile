@@ -1,7 +1,7 @@
 // "¿Llegás a fin de mes?" (the editable cost basket) and the buying-power tiles.
 import * as charts from "./charts";
-import { data, deflator, state } from "./app";
-import { fmtARS, fmtNum, fmtShort, parseMoney } from "./format";
+import { cpiRatio, data, deflator, state } from "./app";
+import { fmtARS, fmtMonth, fmtNum, fmtShort, parseMoney } from "./format";
 import type { CostLine } from "./types";
 import { $, escAttr, fmtX, reformatWithCaret } from "./ui";
 
@@ -61,7 +61,9 @@ export function renderCost() {
   });
 
   $("cost-caveats").innerHTML =
-    c.caveats.map((x) => `• ${x}`).join("<br>") + `<br><span class="muted">Período de los costos: ${c.period_label}.</span>`;
+    c.caveats.map((x) => `• ${x}`).join("<br>") +
+    `<br><span class="muted">Período de los costos: ${c.period_label}. La comparación con tu ingreso se hace en pesos de ` +
+    `${fmtMonth(c.price_month)}: los montos de la tabla, también los que edites, se leen como pesos de ese mes.</span>`;
 
   recomputeBudget();
 }
@@ -70,7 +72,12 @@ export function recomputeBudget() {
   const c = data.cost_of_living;
   if (!c) return;
   const N = state.people;
-  const H = state.hhIncomeARS;
+  // The basket is priced in `price_month`, so the income is compared in those pesos (the rule of
+  // the whole section: the income goes to the value's month, as in the canasta tile).
+  const typed = state.hhIncomeARS;
+  const H = typed * cpiRatio(c.price_month);
+  const when = fmtMonth(c.price_month);
+  const sameMonth = state.incomeMonth === c.price_month;
   const lines = effectiveCostLines();
   const total = lines.reduce((s, l) => s + (l.scope === "hogar" ? l.amount : l.amount * N), 0);
   const gt = document.getElementById("cost-grand-total");
@@ -80,24 +87,41 @@ export function recomputeBudget() {
   const leftover = H - total;
   const cbtHogar = data.poverty_lines.cbt_adulto_equiv * N;
   // Only claim the minimum wage / pension fall short of the basket the user actually has.
+  // Both are dated too: they go to the basket's month before the comparison, and the text shows
+  // the published amount with its month.
   const ri = c.reference_incomes;
+  const riToBasket = cpiRatio(c.price_month, ri.price_month);
+  const riWhen = () => fmtMonth(ri.price_month);
   const short: string[] = [];
-  if (ri.smvm < total) short.push(`el <strong>salario mínimo</strong> (${fmtARS(ri.smvm)})`);
-  if (ri.jubilacion_minima < total) short.push(`la <strong>jubilación mínima</strong> (${fmtARS(ri.jubilacion_minima)})`);
+  if (ri.smvm * riToBasket < total) short.push(`el <strong>salario mínimo</strong> (${fmtARS(ri.smvm)}, ${riWhen()})`);
+  if (ri.jubilacion_minima * riToBasket < total) short.push(`la <strong>jubilación mínima</strong> (${fmtARS(ri.jubilacion_minima)}, ${riWhen()})`);
   const who = short.join(" y ");
   const shortTxt = short.length
     ? ` ${who[0].toUpperCase()}${who.slice(1)} no ${short.length === 1 ? "alcanza" : "alcanzan"} ni para estos gastos fijos.`
     : "";
+  // The income as typed, and what the comparison uses when its month is not the basket's.
+  const income = sameMonth
+    ? `<strong>${fmtARS(H)}</strong>`
+    : `${fmtARS(typed)} de ${fmtMonth(state.incomeMonth)}, que son <strong>${fmtARS(H)}</strong> en pesos de ${when}`;
+  const inPesos = sameMonth ? "" : ` (pesos de ${when})`;
   const verdict =
     leftover >= 0
-      ? `Tu ingreso del hogar (<strong>${fmtARS(H)}</strong>) cubre esa canasta <strong>${fmtX(ratio)}</strong>: te quedarían <strong>${fmtARS(leftover)}</strong> por mes para todo lo demás (ahorro, deudas, gustos).`
-      : `Tu ingreso del hogar (<strong>${fmtARS(H)}</strong>) alcanza para el <strong>${Math.round(ratio * 100)}%</strong> de esa canasta: faltarían <strong>${fmtARS(-leftover)}</strong> por mes. Por eso muchos hogares recortan (alquiler más barato, salud pública, menos consumo).`;
+      ? `Tu ingreso del hogar (${income}) cubre esa canasta <strong>${fmtX(ratio)}</strong>: te quedarían <strong>${fmtARS(leftover)}</strong>${inPesos} por mes para todo lo demás (ahorro, deudas, gustos).`
+      : `Tu ingreso del hogar (${income}) alcanza para el <strong>${Math.round(ratio * 100)}%</strong> de esa canasta: faltarían <strong>${fmtARS(-leftover)}</strong>${inPesos} por mes. Por eso muchos hogares recortan (alquiler más barato, salud pública, menos consumo).`;
   $("cost-analysis").innerHTML =
-    `Esta canasta de gastos del hogar suma <strong>${fmtARS(total)}</strong> por mes. ${verdict}<br><br>` +
+    `Esta canasta de gastos del hogar suma <strong>${fmtARS(total)}</strong> por mes, a precios de ${when}. ${verdict}<br><br>` +
     `${short.length ? "Para ubicarlo entre dos extremos" : "Como referencia"}: la <strong>línea de pobreza</strong> de tu hogar de ${N} ${N === 1 ? "persona" : "personas"} (lo mínimo para no ser pobre) era ~${fmtARS(cbtHogar)} en ${data.poverty_lines.period_label}.` +
     shortTxt;
 
-  charts.renderBudget($("chart-budget"), H, lines, N);
+  renderBudgetChart();
+}
+
+// The budget bars, with the income in pesos of the basket's month (as in recomputeBudget). The
+// resize and theme re-render (visuals.ts) draws them through here too. Callers check cost_of_living.
+export function renderBudgetChart() {
+  const month = data.cost_of_living.price_month;
+  const note = state.incomeMonth === month ? "" : `, en pesos de ${fmtMonth(month)}`;
+  charts.renderBudget($("chart-budget"), state.hhIncomeARS * cpiRatio(month), effectiveCostLines(), state.people, note);
 }
 
 // Buying power: translate the household's monthly income into concrete, recognizable things.
@@ -120,14 +144,17 @@ export function renderBuyingPower() {
   // The canasta is priced in the survey's reference month, so the income is compared in those pesos.
   const cbtHogar = pl.cbt_adulto_equiv * state.people;
   tiles.push(tile(cnt((H * deflator()) / cbtHogar), `canastas básicas (hogar de ${state.people})`, `1 canasta ${fmtShort(cbtHogar)}, ${pl.period_label}`));
-  if (c.reference_incomes?.smvm) tiles.push(tile(cnt(H / c.reference_incomes.smvm), "salarios mínimos", `SMVM ${fmtShort(c.reference_incomes.smvm)}`));
+  // Every other value is dated too (`price_month`): the same rule, the income goes to that month.
+  const at = (month: string) => H * cpiRatio(month);
+  const ri = c.reference_incomes;
+  if (ri?.smvm) tiles.push(tile(cnt(at(ri.price_month) / ri.smvm), "salarios mínimos", `SMVM ${fmtShort(ri.smvm)}, ${fmtMonth(ri.price_month)}`));
   // The rent the user sees (and may have edited) in the cost table, not the region default.
   const rent = effectiveCostLines().find((l) => l.key === "alquiler")?.amount ?? 0;
   const rentLabel = rent === rentDefault(state.costRegion) ? `alquileres (${state.costRegion})` : "alquileres como el tuyo";
-  if (rent) tiles.push(tile(cnt(H / rent), rentLabel, `alquiler ${fmtShort(rent)}`));
+  if (rent) tiles.push(tile(cnt(at(c.price_month) / rent), rentLabel, `alquiler ${fmtShort(rent)}, ${fmtMonth(c.price_month)}`));
   for (const g of c.goods ?? []) {
     const per = g.unit === "L" ? "/L" : g.unit === "kg" ? "/kg" : " c/u";
-    tiles.push(tile(cnt(H / g.price), g.label, `$${fmtNum(g.price)}${per}`));
+    tiles.push(tile(cnt(at(g.price_month) / g.price), g.label, `$${fmtNum(g.price)}${per}, ${fmtMonth(g.price_month)}`));
   }
   $("buying-grid").innerHTML = tiles.join("");
 
@@ -136,7 +163,9 @@ export function renderBuyingPower() {
     `(${fmtARS(H)}) podrías comprar, por ejemplo:`;
   const srcs = (c.goods ?? []).map((g) => g.source).filter((s, i, a) => a.indexOf(s) === i);
   $("buying-foot").innerHTML =
-    `Precios de referencia, mediados de 2026 — <strong>estimados</strong> que varían por marca, lugar y momento. ` +
+    `Precios de referencia, cada uno con su mes — <strong>estimados</strong> que varían por marca, lugar y momento. ` +
+    `Tu ingreso de ${fmtMonth(state.incomeMonth)} se lleva con el IPC a pesos del mes de cada precio antes de dividir ` +
+    `(el dólar blue es el de hoy y divide tu ingreso tal cual). ` +
     `Fuentes: dólar blue (dolarapi.com, en vivo); canasta y salario mínimo (INDEC / ANSES); ` +
     `alquileres por región, ${c.period_label}; bienes: ${srcs.join("; ")}.`;
 }

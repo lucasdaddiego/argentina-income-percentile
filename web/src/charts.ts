@@ -690,7 +690,8 @@ export function renderDualRulers(el: HTMLElement, ipcf: Measure, individual: Mea
 // ---------------------------------------------------------------------------
 // Budget compare (custom SVG): household income vs typical monthly costs (stacked).
 // ---------------------------------------------------------------------------
-export function renderBudget(el: HTMLElement, income: number, lines: CostLine[], people: number) {
+// `when` dates the income when it is not the pesos the user typed (", en pesos de mayo 2026").
+export function renderBudget(el: HTMLElement, income: number, lines: CostLine[], people: number, when = "") {
   const seg = lines.map((l) => ({ ...l, amt: l.scope === "hogar" ? l.amount : l.amount * people }));
   const total = seg.reduce((s, x) => s + x.amt, 0);
   const max = Math.max(income, total) * 1.04 || 1;
@@ -703,7 +704,7 @@ export function renderBudget(el: HTMLElement, income: number, lines: CostLine[],
   let s = `<svg viewBox="0 0 ${w} 138" width="100%" height="138" font-family="inherit" style="display:block">`;
   // income bar — accent up to the gastos total, surplus (if any) painted green
   const surplus = income - total;
-  s += `<text x="0" y="${y + 12}" font-size="12" fill="${INK}">Tu ingreso del hogar — <tspan font-weight="700">${fmtShort(income)}</tspan>${surplus > 0 ? ` <tspan fill="${OK}" font-weight="600">· sobran ${fmtShort(surplus)}</tspan>` : ""}</text>`;
+  s += `<text x="0" y="${y + 12}" font-size="12" fill="${INK}">Tu ingreso del hogar${when} — <tspan font-weight="700">${fmtShort(income)}</tspan>${surplus > 0 ? ` <tspan fill="${OK}" font-weight="600">· sobran ${fmtShort(surplus)}</tspan>` : ""}</text>`;
   y += 20;
   s += `<rect x="0" y="${y}" width="${x(income)}" height="${barH}" rx="2" fill="${ACCENT}"/>`;
   if (surplus > 0) {
