@@ -35,6 +35,15 @@ describe("percentileOfIncome", () => {
     expect(percentileOfIncome(M, 1000)).toBeCloseTo(66.33, 2);
   });
 
+  it("reads an income equal to a repeated threshold as the first percentile of the tie", () => {
+    // 800 is p51..p55: at most 51 of 100 have less, so 55 overstated it by 4 points.
+    const tie = m({ "50": 790, "51": 800, "52": 800, "53": 800, "54": 800, "55": 800, "56": 820 });
+    expect(percentileOfIncome(tie, 800)).toBe(51);
+    expect(percentileOfIncome(tie, 795)).toBeCloseTo(50.5, 5); // below the tie: unchanged
+    expect(percentileOfIncome(tie, 810)).toBeCloseTo(55.5, 5); // above the tie: from its last percentile
+    expect(percentileOfIncome(M, 500)).toBe(50); // an exact, unrepeated threshold: unchanged
+  });
+
   it("clamps the saturated value to 99.99 when the grid reaches that high", () => {
     const hi = m({ "1": 100, "99.99": 1000 });
     expect(percentileOfIncome(hi, 5000)).toBe(99.99);

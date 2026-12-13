@@ -13,6 +13,9 @@ export function percentileOfIncome(measure: Measure, x: number): number {
   // to exist — advance to it, then interpolate the percentile within it.
   let i = 0;
   while (!(x >= vs[i] && x < vs[i + 1])) i++;
+  // A round amount many people report repeats across several percentiles (a tie). An income equal
+  // to it has only the people below the tie under it: the tie's first percentile, not its last.
+  if (x === vs[i]) return ps[vs.indexOf(x)];
   const frac = (x - vs[i]) / (vs[i + 1] - vs[i]);
   return Math.round((ps[i] + frac * (ps[i + 1] - ps[i])) * 100) / 100;
 }
