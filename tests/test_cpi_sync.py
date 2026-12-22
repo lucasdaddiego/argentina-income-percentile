@@ -19,6 +19,13 @@ pytestmark = pytest.mark.filterwarnings("ignore:.*found in sys.modules:RuntimeWa
 REF = "2025-10"
 
 
+@pytest.fixture(autouse=True)
+def _reference_month(monkeypatch):
+    """detect() and apply() take the reference month from resolve()'s default, which is bound to the
+    month config.py pins. The fixtures here hold 2025 months, so the default becomes REF."""
+    monkeypatch.setattr(cpi_sync.resolve, "__defaults__", (REF,))
+
+
 def _artifact(vintage: str = "2025-12", **extra: Any) -> dict[str, Any]:
     months = cpi_sync.enumerate_months("2025-09", vintage)
     rows = [{"m": m, "cpi": 80.0 + i, "src": "nacional"} for i, m in enumerate(months)]

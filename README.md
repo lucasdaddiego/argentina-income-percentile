@@ -16,8 +16,8 @@ computes the weighted income distribution itself. No eyeballed deciles, no decor
 
 **▶ Try it live: [argentina-income-analyzer.pages.dev](https://argentina-income-analyzer.pages.dev)**
 
-> **Validated against INDEC** (Evolución de la distribución del ingreso, 4º trim. 2025):
-> Gini IPCF **0.427 ✓**, mediana **$450.000 ✓**, media **$635.996 ✓**, población **30.032.540 ✓**,
+> **Validated against INDEC** (Evolución de la distribución del ingreso, 2º trim. 2026):
+> Gini IPCF **0.428 ✓**, mediana **$500.000 ✓**, media **$688.496 ✓**, población **30.158.037 ✓**,
 > every published decile cutoff reproduced to the peso, and every decile's income share to the
 > published 0.1 point.
 
@@ -41,8 +41,8 @@ It has two parts:
 - **Provenance.** The source zip is pinned by SHA-256; the artifact embeds the period, checksum, and
   sample size. A validation gate fails the build if it stops matching INDEC's published figures —
   Gini, mean, median, population, every decile's share and mean, and every decile cutoff to the peso.
-- **Your income, in survey pesos.** The survey holds nominal pesos of its reference month (October
-  2025 for the 4º trimestre). The app asks which month your income is from and brings it back to
+- **Your income, in survey pesos.** The survey holds nominal pesos of its reference month (April
+  2026 for the 2º trimestre 2026). The app asks which month your income is from and brings it back to
   that month with INDEC's monthly IPC (`data/cpi_monthly.json`, generated monthly from the spliced
   series of [peso](https://github.com/lucasdaddiego/peso)) before the lookup, and says so next to the result.
 
@@ -59,7 +59,7 @@ make deploy       # publish web/dist/ to Cloudflare Pages (needs wrangler auth)
 ```
 
 `make` (or `make help`) lists every target. `make data` downloads
-`EPH_usu_4_Trim_2025_txt.zip` (~2.9 MB, public INDEC data), computes the statistics, writes
+`EPH_usu_2_Trim_2026_txt.zip` (~2.9 MB, public INDEC data), computes the statistics, writes
 `data/percentiles.v1.json` and `web/public/percentiles.v1.json`, and asserts the reproduction of
 INDEC's official numbers. The pipeline steps can also be run one at a time with
 `uv run python -m pipeline.{fetch,verify,build,validate}`.
@@ -67,7 +67,7 @@ INDEC's official numbers. The pipeline steps can also be run one at a time with
 ## How it works
 
 ```
-EPH microdata (T425, ;-delimited, comma decimals)
+EPH microdata (T226, ;-delimited, comma decimals)
    └─ pipeline/  fetch → verify → load → weighted stats → validate → emit
         └─ web/public/percentiles.v1.json   (versioned, provenance-stamped)
              └─ web/  Vite + TS + Observable Plot  (lookups + honest charts only)

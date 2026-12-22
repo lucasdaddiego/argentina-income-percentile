@@ -1,0 +1,2 @@
+# SHA-256 of pinned INDEC source files (trust-on-first-use).
+2190e090829da9a967c346a64a28fea2a7db6be28a7e11a67b8ad905e4c5f715  EPH_usu_2_Trim_2026_txt.zip

@@ -1,7 +1,7 @@
 # Metodología
 
 Fuente única: microdatos de la **Encuesta Permanente de Hogares (EPH)**, INDEC — base usuaria del
-**4º trimestre de 2025** (`EPH_usu_4_Trim_2025_txt.zip`, fijada por SHA-256). Se usa siempre el
+**2º trimestre de 2026** (`EPH_usu_2_Trim_2026_txt.zip`, fijada por SHA-256). Se usa siempre el
 último **2º o 4º trimestre** publicado porque, a diferencia del 1º y el 3º, **no están afectados por
 el aguinaldo**, así que reflejan mejor el ingreso "típico".
 
@@ -41,8 +41,8 @@ el error estadístico habitual. Las columnas `IPCF`/`ITF` vienen con decimales s
 La app compara el **ingreso por persona del hogar** con la Canasta Básica por adulto:
 
 - **CBA** (línea de indigencia) y **CBT** (línea de pobreza) por adulto equivalente, valores oficiales
-  de INDEC de **octubre 2025**: CBA `$176.150`, CBT `$392.815`. Se elige octubre 2025 para que el período
-  de la canasta coincida con el de los ingresos (EPH 4º trim. 2025); comparar contra una canasta
+  de INDEC de **abril 2026**: CBA `$215.228`, CBT `$475.653`. Se elige abril 2026 para que el período
+  de la canasta coincida con el de los ingresos (EPH 2º trim. 2026); comparar contra una canasta
   posterior, ya inflada, subestimaría los ingresos reales.
 - **Simplificación:** se cuenta a cada integrante como un adulto equivalente. La metodología oficial de
   INDEC (Nº 22, Anexo 7.1) pondera por sexo y edad, por lo que en hogares con menores el umbral real es
@@ -54,8 +54,8 @@ La app compara el **ingreso por persona del hogar** con la Canasta Básica por a
 ## Validación
 
 El pipeline reproduce las cifras publicadas por INDEC ("Evolución de la distribución del ingreso (EPH),
-4º trim. 2025") para el IPCF: Gini **0,427**, mediana **$450.000**, media **$635.996**, población
-**30.032.540**, todos los límites de decil ("hasta") al peso y la participación de cada decil en el
+2º trim. 2026") para el IPCF: Gini **0,428**, mediana **$500.000**, media **$688.496**, población
+**30.158.037**, todos los límites de decil ("hasta") al peso y la participación de cada decil en el
 ingreso al décimo de punto. El ingreso personal (`P47T`) se
 contrasta además contra las etiquetas de decil oficiales del propio microdato (`DECINDR`).
 

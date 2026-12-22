@@ -1,7 +1,7 @@
 """Validation gate: assert the pipeline reproduces INDEC's published figures.
 
 HARD checks (build fails if any miss) compare our IPCF output to INDEC "Evolución de la
-distribución del ingreso (EPH), 4º trim. 2025": Gini, mean, median, population, every closed
+distribución del ingreso (EPH), 2º trim. 2026": Gini, mean, median, population, every closed
 decile's upper limit to the peso, and each decile's income share and mean. A soft cross-check
 compares our individual-income (P47T) deciles against INDEC's own shipped decile labels (DECINDR)
 in the microdata.
@@ -37,11 +37,11 @@ class Gate:
 
 def validate() -> None:
     art = json.loads(config.ARTIFACT_PATHS[0].read_text(encoding="utf-8"))
-    ref = config.INDEC_IPCF_Q4_2025
+    ref = config.INDEC_IPCF_Q2_2026
     ipcf = art["measures"]["ipcf"]
     g = Gate()
 
-    print("\n=== HARD GATE: IPCF vs INDEC 'Evolución de la distribución del ingreso, 4º trim. 2025' ===")
+    print("\n=== HARD GATE: IPCF vs INDEC 'Evolución de la distribución del ingreso, 2º trim. 2026' ===")
     g.check("Gini IPCF", ipcf["gini"], ref["gini"], 0.01)
     g.check("Media IPCF", ipcf["mean"], ref["mean"], 0.02, rel=True)
     g.check("Mediana IPCF", ipcf["median"], ref["median"], 0.02, rel=True)
@@ -91,7 +91,7 @@ def validate() -> None:
     if g.failures:
         print(f"{RED}VALIDATION FAILED — {g.failures} hard check(s) missed.{RESET}")
         sys.exit(1)
-    print(f"{GREEN}VALIDATION PASSED — pipeline reproduces INDEC's official Q4-2025 figures.{RESET}")
+    print(f"{GREEN}VALIDATION PASSED — pipeline reproduces INDEC's official Q2-2026 figures.{RESET}")
 
 
 if __name__ == "__main__":

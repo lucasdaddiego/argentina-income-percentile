@@ -33,12 +33,12 @@ def test_poverty_lines_positive():
 
 
 def test_indec_reference_covers_deciles_1_to_10():
-    deciles = config.INDEC_IPCF_Q4_2025["deciles"]
+    deciles = config.INDEC_IPCF_Q2_2026["deciles"]
     assert [d["decile"] for d in deciles] == list(range(1, 11))
     # Only the open-ended top decile has no upper limit.
     assert deciles[-1]["hasta"] is None
     assert all(d["hasta"] is not None for d in deciles[:-1])
-    assert config.INDEC_IPCF_Q4_2025["gini"] > 0
+    assert config.INDEC_IPCF_Q2_2026["gini"] > 0
 
 
 def test_splits_reference_codes_are_ints():

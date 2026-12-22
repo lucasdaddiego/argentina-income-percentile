@@ -1,6 +1,7 @@
 """Pinned configuration and verified INDEC reference data.
 
-Every value here was confirmed against primary INDEC sources in June 2026. This module is the
+Every value here was confirmed against primary INDEC sources (June 2026; the 2º trimestre 2026
+pin in December 2026). This module is the
 single source of truth: variable names, the download URL, the poverty-line values, and the
 official figures the pipeline must reproduce.
 """
@@ -22,10 +23,10 @@ CHECKSUMS_FILE = DATA_DIR / "checksums.txt"
 ARTIFACT_PATHS = [DATA_DIR / "percentiles.v1.json", ROOT / "web" / "public" / "percentiles.v1.json"]
 
 # --------------------------------------------------------------------------------------
-# Pinned source — INDEC EPH, 4º trimestre 2025 (latest available as of June 2026).
+# Pinned source — INDEC EPH, 2º trimestre 2026 (latest usable quarter as of December 2026).
 # The site pins the latest 2º or 4º trimestre: unlike the 1º and 3º, those are NOT inflated by the
 # aguinaldo, so they are the cleaner "typical income" base (pipeline.watch.USABLE_QUARTERS).
-# Verified live: HTTP 200, last-modified 2026-04-24.
+# Verified live: HTTP 200, last-modified 2026-11-04.
 # --------------------------------------------------------------------------------------
 QUARTER = "2026-T2"
 QUARTER_LABEL = "EPH 2º trimestre 2026"
@@ -191,25 +192,28 @@ SPLITS: dict[str, SplitSpec] = {
 
 # --------------------------------------------------------------------------------------
 # Poverty lines — CBA (línea de indigencia) and CBT (línea de pobreza) per adulto
-# equivalente. We pin OCTOBER 2025 so the poverty line matches the income vintage:
-# EPH 4º trim. 2025 income references roughly October 2025 (for a 2º trim. pin, April), and
+# equivalente. We pin APRIL 2026 so the poverty line matches the income vintage:
+# EPH 2º trim. 2026 income references roughly April 2026 (for a 4º trim. pin, October), and
 # comparing it to a later (inflation-bumped) canasta would wrongly understate real incomes.
-# October 2025 values from INDEC "Valorización mensual de la CBA y CBT, Gran Buenos Aires"
-# (publicado 12-nov-2025).
+# April 2026 values from INDEC "Valorización mensual de la CBA y CBT, Gran Buenos Aires"
+# (publicado 14-may-2026): CBA $215.227,62 and CBT $475.653,04 in cuadros 1 and 2, $215.228 and
+# $475.653 in the resumen ejecutivo.
+# https://www.indec.gob.ar/uploads/informesdeprensa/canasta_05_266166AB214A.pdf
+# The same values are in INDEC's series: https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls
 # --------------------------------------------------------------------------------------
 POVERTY_LINES = {
-    "period": "2025-10",
-    "period_label": "octubre 2025",
-    "source": "INDEC, Valorización mensual de la CBA y CBT — Gran Buenos Aires, octubre 2025",
-    "cba_adulto_equiv": 176150.0,  # línea de indigencia, por adulto equivalente
-    "cbt_adulto_equiv": 392815.0,  # línea de pobreza, por adulto equivalente
+    "period": "2026-04",
+    "period_label": "abril 2026",
+    "source": "INDEC, Valorización mensual de la CBA y CBT — Gran Buenos Aires, abril 2026",
+    "cba_adulto_equiv": 215228.0,  # línea de indigencia, por adulto equivalente
+    "cbt_adulto_equiv": 475653.0,  # línea de pobreza, por adulto equivalente
 }
 
 
 # --------------------------------------------------------------------------------------
 # Monthly CPI, for the web app's "mes de tu ingreso" control: the distribution holds nominal
-# pesos of the survey's reference month (POVERTY_LINES["period"], ~October 2025 for a 4º
-# trimestre), so an income typed months later is brought back to that month with the IPC before
+# pesos of the survey's reference month (POVERTY_LINES["period"], ~April 2026 for the 2º
+# trimestre 2026), so an income typed months later is brought back to that month with the IPC before
 # the percentile lookup. Without it a May-2026 household at the then-median read "percentil 58".
 # Index: INDEC IPC Nacional nivel general (datos.gob.ar serie 148.3_INIVELNAL_DICI_M_26) as
 # spliced and rebased by lucasdaddiego/peso (series.v1.json, its vintage month = 100). Only the
@@ -236,9 +240,13 @@ CPI_MONTHLY = _load_cpi_monthly()
 
 
 # --------------------------------------------------------------------------------------
-# Validation anchors — INDEC "Evolución de la distribución del ingreso (EPH), 4º trim. 2025"
-# (Informes técnicos Vol. 10 nº 82, pub. 2026-04-06). The pipeline MUST reproduce these
-# for IPCF (the measure INDEC publishes), or the build fails.
+# Validation anchors — INDEC "Evolución de la distribución del ingreso (EPH), 2º trim. 2026"
+# (Informes técnicos Vol. 10 nº 243, pub. 2026-10-01; INDEC marks the quarter "dato provisorio").
+# The pipeline MUST reproduce these for IPCF (the measure INDEC publishes), or the build fails.
+# Report (cuadro 1, cuadro 2.1, gráfico 1):
+#   https://www.indec.gob.ar/uploads/informesdeprensa/ingresos2trim26B36ABAB2C6.pdf
+# Annex with the same cuadro 1 and the population not rounded to thousands (30.158,037 miles):
+#   https://www.indec.gob.ar/ftp/cuadros/sociedad/pob_ingreso_pc_fliar_2t26.xls
 # --------------------------------------------------------------------------------------
 class IndecDecile(TypedDict):
     decile: int
@@ -256,24 +264,24 @@ class IndecRef(TypedDict):
     deciles: list[IndecDecile]
 
 
-INDEC_IPCF_Q4_2025: IndecRef = {
-    "gini": 0.427,
-    "mean": 635996,
-    "median": 450000,
-    "population": 30032540,
+INDEC_IPCF_Q2_2026: IndecRef = {
+    "gini": 0.428,
+    "mean": 688496,
+    "median": 500000,
+    "population": 30158037,
     "d10_d1_median_gap": 13,
     # Cuadro 1: per-decile upper limit ("hasta"), weighted mean, income share (%).
     "deciles": [
-        {"decile": 1, "hasta": 177800, "mean": 117129, "share": 1.8},
-        {"decile": 2, "hasta": 250000, "mean": 215534, "share": 3.4},
-        {"decile": 3, "hasta": 315667, "mean": 283306, "share": 4.5},
-        {"decile": 4, "hasta": 390000, "mean": 350498, "share": 5.5},
-        {"decile": 5, "hasta": 450000, "mean": 416399, "share": 6.5},
-        {"decile": 6, "hasta": 560000, "mean": 503025, "share": 7.9},
-        {"decile": 7, "hasta": 670000, "mean": 612765, "share": 9.6},
-        {"decile": 8, "hasta": 880000, "mean": 763182, "share": 12.0},
-        {"decile": 9, "hasta": 1250000, "mean": 1042459, "share": 16.4},
-        {"decile": 10, "hasta": None, "mean": 2055992, "share": 32.3},
+        {"decile": 1, "hasta": 188571, "mean": 124142, "share": 1.8},
+        {"decile": 2, "hasta": 266667, "mean": 227465, "share": 3.3},
+        {"decile": 3, "hasta": 350000, "mean": 309488, "share": 4.5},
+        {"decile": 4, "hasta": 418000, "mean": 382359, "share": 5.6},
+        {"decile": 5, "hasta": 500000, "mean": 453377, "share": 6.6},
+        {"decile": 6, "hasta": 600000, "mean": 543105, "share": 7.9},
+        {"decile": 7, "hasta": 750000, "mean": 665595, "share": 9.7},
+        {"decile": 8, "hasta": 950000, "mean": 835034, "share": 12.1},
+        {"decile": 9, "hasta": 1333333, "mean": 1123414, "share": 16.3},
+        {"decile": 10, "hasta": None, "mean": 2221170, "share": 32.3},
     ],
 }
 
@@ -281,7 +289,9 @@ INDEC_IPCF_Q4_2025: IndecRef = {
 # research pass. Gini de IPCF (trimestral) and pobreza/indigencia de personas (semestral).
 HISTORY = {
     # Gini del IPCF (personas, total 31 aglomerados), trimestral — INDEC "Evolución de la
-    # distribución del ingreso (EPH)". Verificado contra los informes oficiales.
+    # distribución del ingreso (EPH)". Verificado contra los informes oficiales. 2026-T1 y 2026-T2:
+    # gráfico 1 del informe del 2º trim. 2026 (pub. 2026-10-01) y la serie de INDEC,
+    # https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_coeficiente_gini.xlsx
     "gini_quarterly": [
         {"period": "2023-T1", "gini": 0.446},
         {"period": "2023-T2", "gini": 0.417},
@@ -295,9 +305,13 @@ HISTORY = {
         {"period": "2025-T2", "gini": 0.424},
         {"period": "2025-T3", "gini": 0.431},
         {"period": "2025-T4", "gini": 0.427},
+        {"period": "2026-T1", "gini": 0.442},
+        {"period": "2026-T2", "gini": 0.428},
     ],
     # Pobreza e indigencia (% de personas), semestral — INDEC "Incidencia de la pobreza y la
-    # indigencia en 31 aglomerados urbanos".
+    # indigencia en 31 aglomerados urbanos". 2026-S1 (dato provisorio): cuadro 1 del informe del
+    # 1º semestre 2026 (pub. 2026-09-24),
+    # https://www.indec.gob.ar/uploads/informesdeprensa/eph_pobreza_09_2670733F4C4D.pdf
     "poverty_semestral": [
         {"period": "2022-S1", "poverty_pct": 36.5, "indigence_pct": 8.8},
         {"period": "2022-S2", "poverty_pct": 39.2, "indigence_pct": 8.1},
@@ -307,8 +321,11 @@ HISTORY = {
         {"period": "2024-S2", "poverty_pct": 38.1, "indigence_pct": 8.2},
         {"period": "2025-S1", "poverty_pct": 31.6, "indigence_pct": 6.9},
         {"period": "2025-S2", "poverty_pct": 28.2, "indigence_pct": 6.3},
+        {"period": "2026-S1", "poverty_pct": 32.3, "indigence_pct": 7.5},
     ],
     # Mediana del IPCF nominal, trimestral (refleja sobre todo la inflación). INDEC Cuadro 1.
+    # 2026-T1 y 2026-T2: fila "Población total" de cada hoja trimestral de
+    # https://www.indec.gob.ar/ftp/cuadros/sociedad/pob_ingreso_pc_fliar_2t26.xls (pub. 2026-10-01).
     "median_ipcf_quarterly": [
         {"period": "2024-T1", "median": 155000},
         {"period": "2024-T2", "median": 205000},
@@ -318,25 +335,36 @@ HISTORY = {
         {"period": "2025-T2", "median": 392000},
         {"period": "2025-T3", "median": 463333},
         {"period": "2025-T4", "median": 450000},
+        {"period": "2026-T1", "median": 500000},
+        {"period": "2026-T2", "median": 500000},
     ],
     # IPC nivel general nacional (INDEC, base dic-2016), promedio trimestral, reexpresado con
-    # 4º trim. 2025 = 100. Sirve para deflactar la mediana nominal a "pesos de hoy".
+    # 2º trim. 2026 = 100 (el trimestre fijado). Sirve para deflactar la mediana nominal a "pesos de hoy".
     # Fuente: INDEC vía datos.gob.ar, serie 145.3_INGNACUAL_DICI_M_38 (variación mensual empalmada).
+    # Recalculado el 2026-12-22 con la serie hasta 2026-10: la misma cuenta con base 4º trim. 2025
+    # reproduce los ocho valores anteriores (48.84 … 100.0). Al cambiar el trimestre fijado se
+    # recalculan todos los valores con la base nueva.
+    # https://apis.datos.gob.ar/series/api/series/?ids=145.3_INGNACUAL_DICI_M_38
     "cpi_quarterly": [
-        {"period": "2024-T1", "index": 48.84},
-        {"period": "2024-T2", "index": 61.74},
-        {"period": "2024-T3", "index": 69.72},
-        {"period": "2024-T4", "index": 76.10},
-        {"period": "2025-T1", "index": 82.09},
-        {"period": "2025-T2", "index": 88.46},
-        {"period": "2025-T3", "index": 93.35},
-        {"period": "2025-T4", "index": 100.0},
+        {"period": "2024-T1", "index": 41.50},
+        {"period": "2024-T2", "index": 52.46},
+        {"period": "2024-T3", "index": 59.24},
+        {"period": "2024-T4", "index": 64.66},
+        {"period": "2025-T1", "index": 69.75},
+        {"period": "2025-T2", "index": 75.17},
+        {"period": "2025-T3", "index": 79.32},
+        {"period": "2025-T4", "index": 84.97},
+        {"period": "2026-T1", "index": 92.55},
+        {"period": "2026-T2", "index": 100.0},
     ],
-    "cpi_base_label": "4º trimestre 2025",
+    "cpi_base_label": "2º trimestre 2026",
     # Salario Mínimo Vital y Móvil (jornada completa), promedio trimestral de los valores
     # mensuales fijados por el Consejo del Salario. Fuente: Min. Trabajo / Consejo del Salario
     # (boletín oficial), consolidado por estudiodelamo.com. Muestra que el piso legal perdió
     # contra la inflación mientras la mediana se recuperaba.
+    # 2026-T1 y 2026-T2: Resolución 9/2025 del Consejo (B.O. 2025-12-03), que fija $341.000,
+    # $346.800 y $352.400 (ene–mar 2026) y $357.800, $363.000 y $367.800 (abr–jun 2026).
+    # https://servicios.infoleg.gob.ar/infolegInternet/anexos/420000-424999/420868/norma.htm
     "smvm_quarterly": [
         {"period": "2024-T1", "smvm": 187600},
         {"period": "2024-T2", "smvm": 229894},
@@ -346,6 +374,8 @@ HISTORY = {
         {"period": "2025-T2", "smvm": 308067},
         {"period": "2025-T3", "smvm": 320600},
         {"period": "2025-T4", "smvm": 328400},
+        {"period": "2026-T1", "smvm": 346733},
+        {"period": "2026-T2", "smvm": 362867},
     ],
 }
 
@@ -428,7 +458,7 @@ COST_OF_LIVING = {
             "label": "Alimentos (gasto típico)",
             "amount": 350000,
             "scope": "hogar",
-            "detail": "Estimación ~1,5–1,7× la Canasta Básica Alimentaria. El piso de indigencia (solo comer) es $220.468 por adulto en mayo 2026 (la sección de pobreza usa la CBA de octubre 2025, el mes de la encuesta).",
+            "detail": "Estimación ~1,5–1,7× la Canasta Básica Alimentaria. El piso de indigencia (solo comer) es $220.468 por adulto en mayo 2026 (la sección de pobreza usa la CBA de abril 2026, el mes de la encuesta).",
             "source": "Estimación s/ INDEC",
             "confidence": "medium",
         },

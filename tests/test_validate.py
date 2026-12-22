@@ -52,7 +52,7 @@ def _setup(tmp_path, monkeypatch, loaded_df, *, ref):
     art_path = tmp_path / "art.json"
     art_path.write_text(json.dumps(_artifact()), encoding="utf-8")
     monkeypatch.setattr(config, "ARTIFACT_PATHS", [art_path])
-    monkeypatch.setattr(config, "INDEC_IPCF_Q4_2025", ref)
+    monkeypatch.setattr(config, "INDEC_IPCF_Q2_2026", ref)
     monkeypatch.setattr(load, "load_individual", lambda: loaded_df)
 
 

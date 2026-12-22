@@ -5,30 +5,6 @@
   "source": "INDEC IPC Nacional (serie 148.3_INIVELNAL_DICI_M_26 vía datos.gob.ar), empalme de lucasdaddiego/peso series.v1.json, vintage 2026-10",
   "months": [
     {
-      "period": "2025-10",
-      "index": 75.112727
-    },
-    {
-      "period": "2025-11",
-      "index": 76.970205
-    },
-    {
-      "period": "2025-12",
-      "index": 79.160216
-    },
-    {
-      "period": "2026-01",
-      "index": 81.441312
-    },
-    {
-      "period": "2026-02",
-      "index": 83.800113
-    },
-    {
-      "period": "2026-03",
-      "index": 86.634754
-    },
-    {
       "period": "2026-04",
       "index": 88.871819
     },
