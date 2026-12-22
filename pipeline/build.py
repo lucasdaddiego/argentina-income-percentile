@@ -200,7 +200,7 @@ def build() -> dict:
         "aglomerados": build_aglomerados(df),
         "splits": build_splits(df),
         "poverty_lines": config.POVERTY_LINES,
-        "indec_reference_ipcf": config.INDEC_IPCF_Q4_2025,
+        "indec_reference_ipcf": config.INDEC_IPCF_Q2_2026,
         "history": config.HISTORY,
         "cpi_monthly": config.CPI_MONTHLY,
         "cost_of_living": config.COST_OF_LIVING,

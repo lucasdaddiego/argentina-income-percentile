@@ -18,6 +18,13 @@ from pipeline import config, watch
 pytestmark = pytest.mark.filterwarnings("ignore:.*found in sys.modules:RuntimeWarning")
 
 
+@pytest.fixture(autouse=True)
+def _pin_2025_t4(monkeypatch):
+    """These tests name quarters from a 2025-T4 pin (_CONFIG_TEMPLATE), whatever config.py pins now."""
+    monkeypatch.setattr(config, "QUARTER", "2025-T4")
+    monkeypatch.setattr(config, "ZIP_URL", "https://www.indec.gob.ar/ftp/x/EPH_usu_4_Trim_2025_txt.zip")
+
+
 class _FakeHTTP:
     def __init__(self, status: int = 200, ctype: str | None = "application/zip", body: bytes = b""):
         self.status = status

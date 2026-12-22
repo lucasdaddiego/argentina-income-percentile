@@ -242,7 +242,7 @@ describe("income bands", () => {
   });
 
   it("says 'menos de 1 de cada 100' below p1, never the p1 numbers", async () => {
-    // $20.000 per person is under p1 ($30.000). The headline said "por debajo del percentil 1"
+    // $20.000 per person is under p1 ($50.000). The headline said "por debajo del percentil 1"
     // while the big number read "1º percentil" and "1 de cada 100" had less.
     await bootSolo(20000);
     const r = $("result").innerHTML;
@@ -263,7 +263,7 @@ describe("income bands", () => {
   });
 
   it("vulnerable band lands in decile 5 (milestone target dedup)", async () => {
-    await bootSolo(420000);
+    await bootSolo(490000);
     expect($("milestones").innerHTML).toContain("para");
     expect($("class-banner").innerHTML).toContain("vulnerable");
   });
@@ -275,7 +275,7 @@ describe("income bands", () => {
   });
 
   it("top of decile 10 but below the 1% (cima shown)", async () => {
-    await bootSolo(1300000);
+    await bootSolo(1400000);
     expect($("cima-section").hidden).toBe(false);
     expect($("cima-explain").innerHTML).toContain("decil 10");
     expect($("chart-tail").innerHTML).toContain("svg");
@@ -796,10 +796,10 @@ describe("artifact variants", () => {
       a.measures.ipcf.deciles[5].hasta = null; // decile 6's upper bound
     });
     // income in decile 6 exercises the "gap chip" (ds[decile-1].hasta ?? v) + "sin tope" upper bound
-    await bootSolo(500000, { artifact: a });
+    await bootSolo(550000, { artifact: a });
     expect($("ladder-explain").innerHTML).toContain("decil");
     // income in decile 7 exercises the lower-bound fallback (ds[decile-2].hasta ?? 0)
-    await bootSolo(600000, { artifact: a });
+    await bootSolo(700000, { artifact: a });
     expect($("ladder-explain").innerHTML).toContain("decil");
   });
 
